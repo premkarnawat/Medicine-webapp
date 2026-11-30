@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ajoba Golya – Family Medicine Reminder</title>
+<style>
+:root{box-sizing:border-box;--bg:#f6f4ef;--card:#fff;--tx:#1d1d1b;--mu:#6b6a63;--ac:#0f766e;--rd:#c62828;--ok:#1b5e20;--bd:#ddd9cf;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161715;--card:#222320;--tx:#f1efe8;--mu:#a3a198;--ac:#2dd4bf;--rd:#ef5350;--ok:#81c784;--bd:#383934}}
+:root[data-theme="dark"]{--bg:#161715;--card:#222320;--tx:#f1efe8;--mu:#a3a198;--ac:#2dd4bf;--rd:#ef5350;--ok:#81c784;--bd:#383934}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px;max-width:560px;margin:auto}
+h1{font-size:23px;margin:2px 0}
+h3{margin:0 0 6px;font-size:17px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=time],input[type=tel],input[type=number],input[type=date],select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg)}
+button{border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+button.d{background:transparent;color:var(--rd);border:1px solid var(--rd)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-block;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:3px 11px;margin:6px 6px 0 0;font-size:14px}
+#clk{text-align:center;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+#dt{text-align:center;color:var(--mu);font-size:14px;margin-bottom:8px}
+.med{display:flex;gap:11px;align-items:center;margin-bottom:14px}
+.med img,.ph{width:60px;height:60px;border-radius:12px;object-fit:cover;background:var(--bg);border:1px solid var(--bd);flex:none}
+.med .i{flex:1;min-width:0}
+small{color:var(--mu)}
+label.btnl{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid var(--ac);color:var(--ac);font-weight:600;font-size:16px;cursor:pointer;margin:0}
+a.cl{display:inline-block;margin:2px 4px 0 0;padding:4px 10px;border-radius:16px;border:1px solid var(--ac);color:var(--ac);text-decoration:none;font-size:13px;font-weight:600}
+.h{padding:6px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.ok{color:var(--ok)}.bad{color:var(--rd)}
+#nt{display:none;border-color:var(--ac)}
+#nt a{display:inline-block;margin:4px 6px 0 0;padding:7px 12px;border-radius:10px;border:1px solid var(--ac);color:var(--ac);text-decoration:none;font-weight:600;font-size:14px}
+#nm2{font-size:14px;background:var(--bg);border-radius:8px;padding:8px;margin:6px 0}
+#al{position:fixed;inset:0;background:var(--rd);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;z-index:9;animation:f 1s infinite}
+#al img{width:50vw;max-width:220px;aspect-ratio:1;object-fit:cover;border-radius:20px;border:4px solid #fff}
+#al h2{font-size:30px;margin:0}
+#al select{max-width:320px;color:#000}
+#al button{background:#fff;color:#b71c1c;font-size:20px;padding:14px 24px;width:100%;max-width:320px}
+@keyframes f{50%{filter:brightness(1.25)}}
+</style>
+</head>
+<body>
+<h1>💊 Ajoba Golya <small>(family test)</small></h1>
+<div id="clk"></div><div id="dt"></div>
+<button id="on" style="width:100%;font-size:17px;padding:14px">🔔 Turn ON alarms</button>
+<p id="st" style="font-size:13px;color:var(--mu);text-align:center;margin:6px 0 12px">Alarms are OFF. Tap the button and keep this page open with the screen on.</p>
+
+<div class="card" id="nt"><h3>📣 Tell the family</h3><div id="nm2"></div><div id="lk"></div><div class="row" style="margin-top:8px"><button class="g" id="cp">Copy message</button><button class="g" id="nx">Close</button></div></div>
+
+<div class="card"><h3>Medicines</h3>
+<label>Show medicines of</label><select id="pt"></select>
+<label>Who is giving? (for ✓ Given)</label><select id="who"></select>
+<div id="ls" style="margin-top:12px"></div></div>
+
+<div class="card"><h3>📦 Add stock (new strip / bottle bought)</h3>
+<label>Medicine</label><select id="sm2"></select>
+<input type="number" id="sq" min="1" placeholder="How many added?" style="margin-top:6px">
+<button id="sa" style="width:100%;margin-top:8px">Add stock</button></div>
+
+<div class="card"><h3>Add medicine</h3>
+<label>For which family member?</label><select id="ap"></select>
+<label>Photo of medicine (name is read automatically)</label>
+<div class="row"><label class="btnl">📷 Take photo<input type="file" id="ph1" accept="image/*" capture="environment" hidden></label><label class="btnl">🖼 From gallery<input type="file" id="ph" accept="image/*" hidden></label></div>
+<div id="pv" style="margin-top:6px"><small>No photo yet. If the buttons do nothing, open this page in Chrome (⋮ → Open in browser) or just type the name.</small></div>
+<label>Name</label><input type="text" id="nm" placeholder="e.g. Eye drops">
+<label>Type</label><select id="ty"><option>Tablet</option><option>Eye drop</option><option>Syrup</option><option>Injection</option><option>Other</option><option>BP check</option></select>
+<label>How often?</label><select id="sk"><option value="daily">Every day (1 or more times)</option><option value="weekly">Selected days of the week</option><option value="monthly">Once a month</option></select>
+<div id="wk" style="display:none"></div>
+<div id="mo" style="display:none"><label>Day of the month (1–31)</label><input type="number" id="dom" min="1" max="31" value="1"></div>
+<label>Time(s) of the day</label><div class="row"><input type="time" id="tm" step="60" style="flex:1"><button class="g" id="ad">+ Add</button></div><div id="ch"></div>
+<label>Alarm sound</label><select id="sn"><option value="bell">Bell</option><option value="beep">Beep</option><option value="siren">Siren</option></select>
+<label>Voice language</label><select id="lg"><option value="mr-IN">मराठी</option><option value="hi-IN">हिन्दी</option><option value="en-IN">English</option></select>
+<label>Units in hand now (tablets / ml / drops)</label><input type="number" id="stk" min="0" placeholder="e.g. 30"><label>Units used per dose</label><input type="number" id="per" min="1" value="1">
+<button id="sv" style="width:100%;margin-top:12px">Save medicine</button></div>
+
+<div class="card"><h3>🌙 Night duty (who sleeps with the elders)</h3>
+<div id="tn" style="font-weight:600;margin-bottom:6px"></div>
+<label>Alert time every evening</label><div class="row"><input type="time" id="dt2" style="flex:1"><button class="g" id="dts">Save</button></div>
+<label>Day</label><select id="dk"></select>
+<div id="ddw" style="margin-top:6px"><input type="date" id="dd"></div>
+<input type="text" id="dn" placeholder="Name of person on duty" style="margin-top:6px"><input type="tel" id="dp" placeholder="Phone +91..." style="margin-top:6px">
+<button id="da" style="width:100%;margin-top:8px">+ Add night duty</button><div id="dl" style="margin-top:6px"></div>
+<button class="g" id="dtest" style="margin-top:8px">Alert for tonight now (test)</button></div>
+
+<div class="card"><h3>❤️ Blood pressure</h3>
+<label>For</label><select id="bpp"></select>
+<label>Measured by</label><select id="bpw"></select>
+<div class="row" style="margin-top:8px"><input type="number" id="bs" placeholder="Upper (SYS)" style="flex:1"><input type="number" id="bd" placeholder="Lower (DIA)" style="flex:1"><input type="number" id="bh" placeholder="Pulse" style="flex:1"></div>
+<button id="bsv" style="width:100%;margin-top:8px">Save and tell everyone</button><div id="bl" style="margin-top:8px"></div>
+<small>Tip: add a medicine of type “BP check” to get a daily BP reminder alarm. Readings are not a diagnosis – follow the doctor’s advice.</small></div>
+
+<div class="card"><h3>Family members who take medicines</h3>
+<div class="row"><input type="text" id="pn2" placeholder="e.g. Father, Grandmother" style="flex:1"><button id="pa2">+ Add</button></div><div id="pl2"></div></div>
+
+<div class="card"><h3>People to notify (2 min before and at dose time)</h3>
+<label>Your name</label><div class="row"><input type="text" id="me" style="flex:1"><button class="g" id="sm">Save</button></div>
+<label>Add person</label><input type="text" id="pn" placeholder="Name"><input type="tel" id="pp" placeholder="Phone with country code, e.g. +91..." style="margin-top:6px">
+<button id="pa" style="width:100%;margin-top:8px">+ Add person</button><div id="pl" style="margin-top:6px"></div></div>
+
+<div class="card"><h3>History</h3><div id="hs"></div><button class="d" id="hc" style="margin-top:8px">Clear history</button></div>
+
+<div id="al">
+  <div style="font-size:19px">⏰ Time for medicine</div>
+  <img id="ai" alt="">
+  <h2 id="an"></h2><div id="ap2" style="font-size:20px"></div>
+  <div>Who gave it?</div><select id="aw"></select><div id="abp" style="display:none;width:100%;max-width:320px"><input type="number" id="abs" placeholder="Upper (SYS)" style="margin-bottom:6px;color:#000"><input type="number" id="abd" placeholder="Lower (DIA)" style="margin-bottom:6px;color:#000"><input type="number" id="abh" placeholder="Pulse (optional)" style="color:#000"></div>
+  <button id="tk">✓ GIVEN / TAKEN</button>
+  <button id="sz" style="background:transparent;color:#fff;border:2px solid #fff;font-size:17px">Snooze 5 min</button>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert("Storage full. Remove a photo or old history.")}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],BY=["SU","MO","TU","WE","TH","FR","SA"];
+var pts=ld("pts",null);if(!pts||!pts.length){pts=[{id:1,n:"Ajoba"}];sv("pts",pts)}
+var meds=ld("meds",[]),ppl=ld("ppl",[]),me=ld("me","Me"),log=ld("log",[]),fired=ld("fired",{});
+meds.forEach(function(m){if(!m.sched){m.sched={k:"daily",times:m.times||[]};m.pid=pts[0].id}});
+var times=[],img="",ctx=null,act=null,loop=null,miss=null,n=0,snz={},armed=false,notice="",hid=0;
+var TXT={"mr-IN":"गोळी घेण्याची वेळ झाली आहे: ","hi-IN":"दवाई लेने का समय हो गया है: ","en-IN":"It is time to take your medicine: "};
+function pad(x){return(x<10?"0":"")+x}
+function fmt(t){return new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true})}
+function h12(t){var p=t.split(":"),h=+p[0];return pad(h%12||12)+":"+p[1]+" "+(h<12?"AM":"PM")}
+function pname(id){var r=pts.filter(function(p){return p.id==id})[0];return r?r.n:"Ajoba"}
+function find(id){return meds.filter(function(m){return m.id==id})[0]}
+function occurs(m,d){var s=m.sched;if(s.k==="weekly")return s.days.indexOf(d.getDay())>=0;if(s.k==="monthly"){var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return d.getDate()===Math.min(s.dom,last)}return true}
+function stext(m){var s=m.sched,t=s.times.map(h12).join(" · ");return s.k==="weekly"?s.days.map(function(x){return DN[x]}).join(", ")+" at "+t:s.k==="monthly"?"Day "+s.dom+" of every month at "+t:"Every day at "+t}
+setInterval(function(){var d=new Date();$("clk").textContent=pad(d.getHours()%12||12)+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())+" "+(d.getHours()<12?"AM":"PM");$("dt").textContent=d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})},200);
+function names(){var a=[me];ppl.forEach(function(p){if(a.indexOf(p.n)<0)a.push(p.n)});return a}
+function opts(a){return a.map(function(x){return"<option>"+esc(x)+"</option>"}).join("")}
+function fillSel(){var o=opts(names()),cw=$("who").value;$("who").innerHTML=o;$("aw").innerHTML=o;if(cw&&names().indexOf(cw)>=0)$("who").value=cw;
+var po=pts.map(function(p){return'<option value="'+p.id+'">'+esc(p.n)+'</option>'}).join("");var cur=$("pt").value;
+$("pt").innerHTML='<option value="all">Everyone</option>'+po;$("pt").value=cur&&(cur==="all"||find2(cur))?cur:"all";
+var ca=$("ap").value;$("ap").innerHTML=po;if(ca&&find2(ca))$("ap").value=ca}
+function find2(id){return pts.some(function(p){return p.id==id})}
+$("wk").innerHTML='<label>Days</label>'+DN.map(function(d,i){return'<label class="chip"><input type="checkbox" value="'+i+'"> '+d+'</label>'}).join("");
+$("sk").onchange=function(){$("wk").style.display=this.value==="weekly"?"block":"none";$("mo").style.display=this.value==="monthly"?"block":"none"};
+function chips(){$("ch").innerHTML=times.map(function(t,i){return'<span class="chip" data-i="'+i+'">'+h12(t)+' ✕</span>'}).join("")}
+$("ch").onclick=function(e){var i=e.target.dataset.i;if(i!==undefined){times.splice(i,1);chips()}};
+$("ad").onclick=function(){var v=$("tm").value;if(v&&times.indexOf(v)<0){times.push(v);times.sort();chips()}};
+function pick(e){var f=e.target.files[0];if(!f)return;$("pv").innerHTML="<small>Loading photo…</small>";var r=new FileReader();
+r.onerror=function(){$("pv").innerHTML='<small class="bad">Could not read photo. Open this page in Chrome and try again.</small>'};
+r.onload=function(){var im=new Image();im.onerror=function(){$("pv").innerHTML='<small class="bad">Not a valid image.</small>'};
+im.onload=function(){function mk(mx){var s=mx/Math.max(im.width,im.height,mx),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c}
+var small=mk(300);img=small.toDataURL("image/jpeg",0.7);
+$("pv").innerHTML='<img src="'+img+'" alt="" style="width:70px;height:70px;object-fit:cover;border-radius:10px"> <small class="ok">Photo added ✓</small> <small id="rd"></small>';
+mk(900).toBlob(function(b){if(b)autoName(b)},"image/jpeg",0.8)};im.src=r.result};r.readAsDataURL(f)}
+$("ph").onchange=pick;$("ph1").onchange=pick;
+async function autoName(b){try{if(!window.claude||!claude.use)return;var s=await claude.use("sample");if(!s)return;var lim=await s.limits().catch(function(){return null});if(!lim||!lim.images)return;
+if($("nm").value.trim())return;$("rd").textContent="Reading name…";
+var r=await s.json('This is a photo of a medicine package, strip or bottle. Reply with ONLY JSON like {"name":"Paracetamol 500 mg","type":"Tablet"}. type must be one of Tablet, Eye drop, Syrup, Injection, Other. If the name is not readable use {"name":"","type":"Other"}.',{images:[b],modelTier:"quick",cache:false});
+if(r&&r.name&&!$("nm").value.trim()){$("nm").value=String(r.name).slice(0,60);$("rd").textContent="Name read from photo ✓ (check it)"}else $("rd").textContent="Could not read name – please type it.";
+if(r&&["Tablet","Eye drop","Syrup","Injection","Other"].indexOf(r.type)>=0)$("ty").value=r.type}catch(e){var x=$("rd");if(x)x.textContent="Please type the name."}}
+$("sv").onclick=function(){var nm=$("nm").value.trim(),v=$("tm").value,k=$("sk").value;if(v&&times.indexOf(v)<0)times.push(v);if(!nm||!times.length){alert("Enter medicine name and at least one time.");return}
+var s={k:k,times:times.slice().sort()};
+if(k==="weekly"){s.days=[].slice.call($("wk").querySelectorAll("input:checked")).map(function(x){return+x.value});if(!s.days.length){alert("Select at least one day.");return}}
+if(k==="monthly"){s.dom=Math.max(1,Math.min(31,+$("dom").value||1))}
+meds.push({id:Date.now(),pid:+$("ap").value,name:nm,type:$("ty").value,sched:s,img:img,sound:$("sn").value,lang:$("lg").value,stock:($("stk").value===""?-1:+$("stk").value),per:Math.max(1,+$("per").value||1)});sv("meds",meds);
+$("nm").value="";$("ph").value="";$("ph1").value="";$("pv").innerHTML="<small>No photo yet.</small>";$("tm").value="";$("stk").value="";$("per").value="1";times=[];img="";chips();render()};
+$("sm").onclick=function(){me=$("me").value.trim()||"Me";sv("me",me);fillSel();render()};
+$("pa").onclick=function(){var a=$("pn").value.trim(),b=$("pp").value.trim();if(!a||b.replace(/\D/g,"").length<8){alert("Enter name and phone with country code.");return}ppl.push({n:a,p:b});sv("ppl",ppl);$("pn").value="";$("pp").value="";fillSel();render()};
+$("pa2").onclick=function(){var a=$("pn2").value.trim();if(!a)return;pts.push({id:Date.now(),n:a});sv("pts",pts);$("pn2").value="";fillSel();render()};
+$("pt").onchange=render;
+$("hc").onclick=function(){if(confirm("Clear all history?")){log=[];sv("log",log);render()}};
+function cals(m){var s=m.sched,rr=s.k==="weekly"?"RRULE:FREQ=WEEKLY;BYDAY="+s.days.map(function(x){return BY[x]}).join(","):s.k==="monthly"?"RRULE:FREQ=MONTHLY;BYMONTHDAY="+s.dom:"RRULE:FREQ=DAILY";
+return s.times.map(function(t){var p=t.split(":"),tg=null;for(var i=0;i<400&&!tg;i++){var d=new Date();d.setDate(d.getDate()+i);if(!occurs(m,d))continue;var x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1],0,0);if(x.getTime()>Date.now()+120000)tg=x}
+if(!tg)return"";var st=new Date(tg.getTime()-120000),en=new Date(tg.getTime()+180000);function f(z){return z.getFullYear()+pad(z.getMonth()+1)+pad(z.getDate())+"T"+pad(z.getHours())+pad(z.getMinutes())+"00"}
+return'<a class="cl" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text='+encodeURIComponent(pname(m.pid)+": "+m.name+" ("+m.type+") at "+h12(t))+'&amp;dates='+f(st)+'/'+f(en)+'&amp;recur='+encodeURIComponent(rr)+'&amp;details='+encodeURIComponent("Give "+m.name+" to "+pname(m.pid)+" at "+h12(t))+'">📅 '+h12(t)+'</a>'}).join(" ")}
+function render(){
+$("me").value=me;fillSel();fillBp();renderDuty();renderBp();fillStock();
+var sel=$("pt").value,L=meds.filter(function(m){return sel==="all"||m.pid==sel});
+$("ls").innerHTML=L.length?L.map(function(m){return'<div class="med">'+(m.img?'<img src="'+m.img+'" alt="">':'<div class="ph"></div>')+'<div class="i"><b>'+esc(m.name)+'</b> <small>('+esc(m.type)+')</small>'+(sel==="all"?' <small>· '+esc(pname(m.pid))+'</small>':'')+'<br><small>'+stext(m)+'</small><br><small class="'+(isLow(m)?'bad':'')+'">'+stockText(m)+'</small><div style="margin:6px 0;font-size:13px"><small>Works when phone is locked (add to calendar, 2 min before):</small> '+cals(m)+'</div><div class="row"><button data-g="'+m.id+'">✓ Given</button><button class="g" data-t="'+m.id+'">Test now</button><button class="g" data-m="'+m.id+'">Test in 1 min</button><button class="d" data-x="'+m.id+'">✕</button></div></div></div>'}).join(""):'<small>No medicines here yet.</small>';
+$("pl").innerHTML=ppl.map(function(p,i){return'<div class="row" style="justify-content:space-between;padding:4px 0"><span>'+esc(p.n)+' · '+esc(p.p)+'</span><button class="d" data-p="'+i+'">✕</button></div>'}).join("");
+$("pl2").innerHTML=pts.map(function(p,i){return'<span class="chip">'+esc(p.n)+' <a href="#" data-q="'+i+'" style="color:var(--rd);text-decoration:none">✕</a></span>'}).join("");
+$("hs").innerHTML=log.length?log.slice().reverse().slice(0,40).map(function(l){return'<div class="h '+(l.ok?"ok":"bad")+'">'+(l.ok?"✓ "+esc(l.w):"✗ MISSED")+' – '+esc(l.m)+(l.p?' <small>for '+esc(l.p)+'</small>':'')+'<br><small>'+fmt(l.t)+'</small></div>'}).join(""):'<small>Nothing yet.</small>'}
+$("ls").onclick=function(e){var d=e.target.dataset;
+if(d.g)record(find(d.g),$("who").value);
+if(d.t){ensure();ring(find(d.t),false)}
+if(d.m){ensure();var m=find(d.m);snz[m.id]=Date.now()+60000;alert("Test alarm will ring in 1 minute. Turn ON alarms and keep this page open.")}
+if(d.x&&confirm("Delete this medicine?")){meds=meds.filter(function(m){return m.id!=d.x});sv("meds",meds);render()}};
+$("pl").onclick=function(e){var i=e.target.dataset.p;if(i!==undefined){ppl.splice(i,1);sv("ppl",ppl);render()}};
+$("pl2").onclick=function(e){var i=e.target.dataset.q;if(i===undefined)return;e.preventDefault();if(pts.length<2){alert("Keep at least one family member.");return}
+if(confirm("Remove "+pts[i].n+" and all their medicines?")){var id=pts[i].id;pts.splice(i,1);meds=meds.filter(function(m){return m.pid!=id});sv("pts",pts);sv("meds",meds);render()}};
+function record(m,w){var t=Date.now(),left="";log.push({t:t,m:m.name+" ("+m.type+")",w:w,ok:true,p:pname(m.pid)});sv("log",log);if(m.stock>=0){m.stock=Math.max(0,m.stock-(m.per||1));sv("meds",meds);left=" Left: "+m.stock+"."}var lw=lowText(false);setNotice("DONE: "+w+" gave "+m.name+" ("+m.type+") to "+pname(m.pid)+" at "+fmt(t)+"."+left+(lw?" "+lw:""));render()}
+function setNotice(msg,to){to=to||ppl;notice=msg;$("nm2").textContent=msg;var q=encodeURIComponent(msg);
+$("lk").innerHTML=to.length?to.map(function(p){var dg=p.p.replace(/\D/g,"");return'<a href="sms:'+esc(p.p)+'?body='+q+'" target="_blank">SMS '+esc(p.n)+'</a><a href="https://wa.me/'+dg+'?text='+q+'" target="_blank">WhatsApp '+esc(p.n)+'</a>'}).join(""):'<small>Add people below to get send buttons.</small>';
+$("nt").style.display="block"}
+$("nx").onclick=function(){$("nt").style.display="none"};
+$("cp").onclick=function(){try{navigator.clipboard.writeText(notice);$("cp").textContent="Copied ✓"}catch(e){alert(notice)}setTimeout(function(){$("cp").textContent="Copy message"},1500)};
+function ensure(){if(!ctx){var A=window.AudioContext||window.webkitAudioContext;if(A)ctx=new A()}if(ctx&&ctx.state==="suspended")ctx.resume()}
+function tone(f,d,type,v,t0){var o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,ctx.currentTime+t0);g.gain.setValueAtTime(v,ctx.currentTime+t0);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+t0+d);o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+t0);o.stop(ctx.currentTime+t0+d)}
+function snd(k){if(!ctx)return;if(k==="beep"){for(var i=0;i<3;i++)tone(880,0.18,"square",0.5,i*0.3)}
+else if(k==="siren"){var o=ctx.createOscillator(),g=ctx.createGain();o.type="sawtooth";o.frequency.setValueAtTime(600,ctx.currentTime);o.frequency.linearRampToValueAtTime(1100,ctx.currentTime+0.7);o.frequency.linearRampToValueAtTime(600,ctx.currentTime+1.4);g.gain.value=0.5;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+1.4)}
+else{tone(660,1.2,"sine",0.9,0);tone(990,1.0,"sine",0.5,0.4)}}
+function say(m){if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance((TXT[m.lang]||TXT["en-IN"])+m.name);u.lang=m.lang;u.volume=1;u.rate=0.9;speechSynthesis.speak(u)}
+function ring(m,auto){act=m;$("an").textContent=m.name+" ("+m.type+")";$("ap2").textContent="for "+pname(m.pid);$("abp").style.display=m.type==="BP check"?"block":"none";$("ai").style.display=m.img?"block":"none";$("ai").src=m.img||"";$("al").style.display="flex";n=0;clearInterval(loop);clearTimeout(miss);
+if(auto){setNotice("DUE NOW: "+pname(m.pid)+"’s medicine – "+m.name+" ("+m.type+"). Time "+fmt(Date.now())+". Please give it and confirm.");$("nt").style.display="none";
+miss=setTimeout(function(){log.push({t:Date.now(),m:m.name+" ("+m.type+")",w:"",ok:false,p:pname(m.pid)});sv("log",log);var x=m;stop();setNotice("MISSED: "+pname(x.pid)+"’s "+x.name+" ("+x.type+") was not confirmed. Time "+fmt(Date.now())+". Please check now.");render()},600000)}
+function go(){snd(m.sound);if(n%2===0)setTimeout(function(){if(act)say(m)},1600);n++;if(navigator.vibrate)navigator.vibrate([500,200,500])}go();loop=setInterval(go,7000)}
+function stop(){clearInterval(loop);clearTimeout(miss);act=null;$("al").style.display="none";if(window.speechSynthesis)speechSynthesis.cancel()}
+$("tk").onclick=function(){var m=act;if(!m)return;var w=$("aw").value;if(m.type==="BP check"){var s=+$("abs").value,dd=+$("abd").value,h=+$("abh").value||0;if(!okBp(s,dd)){alert("Enter upper and lower BP numbers.");return}stop();recordBp(m.pid,s,dd,h,w);$("abs").value="";$("abd").value="";$("abh").value="";return}stop();record(m,w)};
+$("sz").onclick=function(){if(act){snz[act.id]=Date.now()+300000;stop()}};
+$("on").onclick=function(){ensure();armed=true;snd("beep");$("on").textContent="✓ Alarms are ON";$("st").textContent="Keep this page open and phone volume high. Screen is kept awake.";
+if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})};
+document.addEventListener("visibilitychange",function(){if(document.hidden){hid=Date.now();return}
+if(armed&&hid&&Date.now()-hid>60000)$("st").innerHTML='<span class="bad">⚠ Page was in background for '+Math.round((Date.now()-hid)/60000)+' min – alarms may have been missed. Use the 📅 calendar buttons for locked-phone reminders.</span>';
+if(armed&&navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})});
+function saveFired(){var t=new Date().toDateString(),o={};for(var k in fired)if(k.indexOf("|"+t+"|")>0)o[k]=1;fired=o;sv("fired",fired)}
+setInterval(function(){if(!armed)return;var now=Date.now(),d=new Date();
+var sg=new Date(d.getFullYear(),d.getMonth(),d.getDate(),9,0,0,0).getTime(),sk="stock|"+d.toDateString()+"|x";
+if(now>=sg&&!fired[sk]){fired[sk]=1;saveFired();var lt=lowText(false);if(lt){ensure();snd("beep");setNotice(lt);$("nt").scrollIntoView()}}
+var dpp=dtime.split(":"),dtg=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+dpp[0],+dpp[1],0,0).getTime(),dky="duty|"+d.toDateString()+"|x";
+if(now>=dtg&&now<dtg+14400000&&!fired[dky]){fired[dky]=1;saveFired();var dm=dutyMsg();ensure();snd("beep");setNotice(dm.txt,dm.to);$("nt").scrollIntoView()}
+if(!act)for(var a=0;a<meds.length;a++){var z=meds[a];if(snz[z.id]&&now>=snz[z.id]){delete snz[z.id];ring(z,false);return}}
+for(var i=0;i<meds.length;i++){var m=meds[i];if(!occurs(m,d))continue;
+for(var j=0;j<m.sched.times.length;j++){var t=m.sched.times[j],p=t.split(":"),tg=new Date(d.getFullYear(),d.getMonth(),d.getDate(),+p[0],+p[1],0,0).getTime(),k=m.id+"|"+d.toDateString()+"|"+t;
+if(now>=tg-120000&&now<tg&&!fired[k+"p"]){fired[k+"p"]=1;saveFired();ensure();snd("beep");if(navigator.vibrate)navigator.vibrate([300,100,300]);setNotice("REMINDER (in 2 minutes): "+pname(m.pid)+"’s medicine – "+m.name+" ("+m.type+") at "+h12(t)+". Please be ready.");$("nt").scrollIntoView()}
+if(!act&&now>=tg&&now<tg+300000&&!fired[k]){fired[k]=1;saveFired();ring(m,true);return}}}},250);
+var duty=ld("duty",[]),dtime=ld("dtime","20:00"),bps=ld("bps",[]);
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function tonight(){var d=new Date(),s=ymd(d);return duty.filter(function(x){return x.date===s})[0]||duty.filter(function(x){return !x.date&&x.dow===d.getDay()})[0]||null}
+function dutyMsg(){var d=new Date(),t=tonight(),ds=d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});return t?{to:[t],txt:"NIGHT DUTY: "+t.n+", tonight ("+ds+") you are on night duty with the elders. Please reach by bedtime."}:{to:ppl,txt:"NO ONE ASSIGNED for night duty tonight ("+ds+"). Please arrange."}}
+$("dk").innerHTML='<option value="date">On a specific date</option>'+DN.map(function(d,i){return'<option value="'+i+'">Every '+d+'</option>'}).join("");
+$("dk").onchange=function(){$("ddw").style.display=this.value==="date"?"block":"none"};
+$("da").onclick=function(){var n=$("dn").value.trim(),p=$("dp").value.trim(),k=$("dk").value;if(!n||p.replace(/\D/g,"").length<8||(k==="date"&&!$("dd").value)){alert("Enter name, phone and the date or day.");return}duty.push({id:Date.now(),date:k==="date"?$("dd").value:"",dow:k==="date"?-1:+k,n:n,p:p});sv("duty",duty);$("dn").value="";$("dp").value="";render()};
+$("dts").onclick=function(){dtime=$("dt2").value||"20:00";sv("dtime",dtime);alert("Alert time saved: "+h12(dtime))};
+$("dtest").onclick=function(){var m=dutyMsg();setNotice(m.txt,m.to);$("nt").scrollIntoView()};
+$("dl").onclick=function(e){var i=e.target.dataset.di;if(i){duty=duty.filter(function(x){return x.id!=i});sv("duty",duty);render()}};
+function renderDuty(){var t=tonight();$("tn").textContent=t?"Tonight: "+t.n+" ("+t.p+")":"⚠ Nobody assigned for tonight";$("dt2").value=dtime;
+$("dl").innerHTML=duty.slice().sort(function(a,b){return(a.date||"9")<(b.date||"9")?-1:1}).map(function(x){return'<div class="row" style="justify-content:space-between;padding:4px 0"><span>'+(x.date?esc(new Date(x.date+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})):"Every "+DN[x.dow])+' – '+esc(x.n)+' · '+esc(x.p)+'</span><button class="d" data-di="'+x.id+'">✕</button></div>'}).join("")}
+function okBp(s,d){return s>=50&&s<=260&&d>=30&&d<=160}
+function bpFlag(s,d){return s>=180||d>=120?"VERY HIGH - call the doctor now":s>=140||d>=90?"HIGH - inform the doctor":s<90||d<60?"LOW - inform the doctor":"Normal range"}
+function recordBp(pid,s,d,h,w){var t=Date.now(),p=pname(pid);bps.push({t:t,p:p,s:s,d:d,h:h,w:w});sv("bps",bps);setNotice("BP: "+p+" "+s+"/"+d+(h?" pulse "+h:"")+" at "+fmt(t)+", measured by "+w+". "+bpFlag(s,d));render();$("nt").scrollIntoView()}
+$("bsv").onclick=function(){var s=+$("bs").value,d=+$("bd").value,h=+$("bh").value||0;if(!okBp(s,d)){alert("Enter valid upper and lower BP numbers.");return}recordBp(+$("bpp").value,s,d,h,$("bpw").value);$("bs").value="";$("bd").value="";$("bh").value=""};
+function fillBp(){var cp=$("bpp").value,cw=$("bpw").value;$("bpp").innerHTML=pts.map(function(p){return'<option value="'+p.id+'">'+esc(p.n)+'</option>'}).join("");$("bpw").innerHTML=opts(names());if(cp&&find2(cp))$("bpp").value=cp;if(cw&&names().indexOf(cw)>=0)$("bpw").value=cw}
+function renderBp(){$("bl").innerHTML=bps.length?bps.slice().reverse().slice(0,15).map(function(b){var f=bpFlag(b.s,b.d);return'<div class="h '+(f==="Normal range"?"ok":"bad")+'">❤️ '+esc(b.p)+' '+b.s+'/'+b.d+(b.h?' · pulse '+b.h:'')+' – '+f+'<br><small>'+fmt(b.t)+' · by '+esc(b.w)+'</small></div>'}).join(""):'<small>No readings yet.</small>'}
+function perDay(m){var q=m.sched;return q.k==="weekly"?q.times.length*q.days.length/7:q.k==="monthly"?q.times.length/30:q.times.length}
+function daysLeft(m){if(!(m.stock>=0))return null;var u=perDay(m)*(m.per||1);return u>0?m.stock/u:null}
+function isLow(m){var d=daysLeft(m);return m.stock>=0&&((d!==null&&d<=2)||m.stock<=(m.per||1))}
+function stockText(m){if(!(m.stock>=0))return"Stock not tracked – add units when adding the medicine";var d=daysLeft(m);return"Left: "+m.stock+(d!==null?" (about "+Math.round(d*10)/10+" days)":"")+(isLow(m)?"  ⚠ ORDER NOW":"")}
+var lowSent=ld("lowsent",{});
+function lowText(force){var today=new Date().toDateString(),L=meds.filter(function(m){return isLow(m)&&(force||lowSent[m.id]!==today)});if(!L.length)return"";L.forEach(function(m){lowSent[m.id]=today});sv("lowsent",lowSent);return"LOW STOCK (2 days or less left): "+L.map(function(m){return pname(m.pid)+": "+m.name+" ("+m.type+") - "+m.stock+" left"}).join("; ")+". Please order/buy now."}
+function fillStock(){var c=$("sm2").value;$("sm2").innerHTML=meds.map(function(m){return'<option value="'+m.id+'">'+esc(m.name)+' ('+esc(pname(m.pid))+')</option>'}).join("");if(c&&find(c))$("sm2").value=c}
+$("sa").onclick=function(){var m=find($("sm2").value),q=+$("sq").value;if(!m||!(q>0)){alert("Choose a medicine and enter how many were added.");return}m.stock=(m.stock>=0?m.stock:0)+q;sv("meds",meds);$("sq").value="";render()};
+render();
+</script>
+</body>
+</html>
